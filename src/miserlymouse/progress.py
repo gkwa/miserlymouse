@@ -3,7 +3,7 @@ import miserlymouse.duration
 FILLED = "█"
 EMPTY = "░"
 MINIMUM_WIDTH = 10
-INTERVAL = 0.25
+INTERVAL = 1.0
 
 
 def render(elapsed: int, total: int, columns: int) -> str:

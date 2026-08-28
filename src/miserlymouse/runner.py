@@ -79,17 +79,24 @@ def wait(
     show_progress: bool,
     stream: typing.TextIO,
     warner: Warner | None = None,
+    interval: float = miserlymouse.progress.INTERVAL,
+    sleeper: typing.Callable[[float], None] = time.sleep,
 ) -> None:
+    """Sleep between polls rather than letting Popen.wait time out.
+
+    A timed Popen.wait reaches its deadline by spinning on waitpid with a
+    backoff capped at fifty milliseconds, which costs dozens of wakeups for
+    every single redraw of the bar.
+    """
     while True:
-        try:
-            process.wait(timeout=miserlymouse.progress.INTERVAL)
+        sleeper(interval)
+        if process.poll() is not None:
             return
-        except subprocess.TimeoutExpired:
-            elapsed = time.monotonic() - started
-            if warner is not None:
-                warner.check(max(seconds - int(elapsed), 0))
-            if show_progress:
-                draw(stream, seconds, elapsed)
+        elapsed = time.monotonic() - started
+        if warner is not None:
+            warner.check(max(seconds - int(elapsed), 0))
+        if show_progress:
+            draw(stream, seconds, elapsed)
 
 
 def draw(stream: typing.TextIO, seconds: int, elapsed: float) -> None:
